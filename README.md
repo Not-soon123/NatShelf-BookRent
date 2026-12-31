@@ -31,4 +31,4 @@ Copy `frontend/.env.example` to `frontend/.env.local` and replace the example va
 
 ## Design and covers
 
-The default theme is in `frontend/src/themes.css`. Shared interface rules are in `index.css`, book layouts in `shelf.css`, and cover designs in `covers.css` and `Cover.jsx`. The illustration and sample cover art are local WebP files in `frontend/public`. The designs for sample titles are illustrative. A cover uploaded in the admin editor takes priority. Fontsource packages supply DM Sans, Lora and Noto Sans Ethiopic locally. Their licenses are in `frontend/public/licenses`.
+The default theme is in `frontend/src/themes.css`. Shared interface rules are in `index.css`, book layouts in `shelf.css`, and cover designs in `covers.css` and `Cover.jsx`. The illustration and sample cover art are local WebP files in `frontend/public`. The designs for sample titles are illustrative. A cover uploaded in the admin editor takes priority. Fontsource packages supply Poppins, Lora and Noto Sans Ethiopic locally. Their licenses are in `frontend/public/licenses`.

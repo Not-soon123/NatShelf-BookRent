@@ -26,35 +26,18 @@
     width: min(47%, 520px);
     padding-block: clamp(2.75rem, 3.65vw, 3.75rem);
   }
-  .location {
-    display: flex;
-    align-items: center;
-    gap: 0.45rem;
-    font-size: 0.77rem;
-    letter-spacing: 0.14em;
-    font-weight: 800;
-    text-transform: uppercase;
-    color: rgb(var(--accent));
-  }
   .hero-copy h1 {
     color: inherit;
     font-size: clamp(2.7rem, 5.2vw, 4.75rem);
     font-weight: 600;
     line-height: 1.055;
     letter-spacing: -0.052em;
-    margin: 1rem 0 1.55rem;
+    margin: 0 0 1.55rem;
+    white-space: nowrap; /* always two lines, split at the <br> */
   }
   .hero-copy em {
-    position: relative;
     color: rgb(var(--accent));
-    font-weight: 500;
-  }
-  .hero-copy em svg {
-    position: absolute;
-    width: 100%;
-    left: 0;
-    bottom: -0.032em;
-    color: rgb(var(--accent));
+    font-weight: 600;
   }
   .hero-description {
     max-width: 27rem;
@@ -67,33 +50,6 @@
   }
   .search-box input:focus {
     outline: none;
-  }
-  .hero-search {
-    padding: 5px;
-    margin-top: 1.55rem;
-    border-color: rgb(var(--border));
-    box-shadow:
-      0 4px 14px rgb(var(--overlay) / .05),
-      0 1px 3px rgb(var(--overlay) / .04);
-  }
-  .search-box .search-action {
-    padding: 0.72rem 1.8rem;
-    background: rgb(var(--primary));
-    color: rgb(var(--on-primary));
-  }
-  .benefits {
-    @apply mt-5 flex flex-wrap gap-y-2 font-medium;
-    column-gap: clamp(0.9rem, 1.6vw, 1.8rem);
-    font-size: clamp(0.77rem, 1vw, 0.9rem);
-  }
-  .benefits li {
-    @apply inline-flex items-center gap-2;
-  }
-  .benefits svg {
-    color: rgb(var(--accent));
-    width: 18px;
-    height: 18px;
-    stroke-width: 1.8;
   }
 
   .shelf-section {
@@ -240,12 +196,6 @@
     .hero-copy {
       width: 49%;
     }
-    .benefits {
-      column-gap: 0.9rem;
-    }
-    .benefits li {
-      gap: 0.35rem;
-    }
   }
   @media (max-width: 940px) {
     .hero-copy {
@@ -256,14 +206,8 @@
       width: 52%;
       object-position: 74% center;
     }
-    .hero-copy .benefits {
-      display: none;
-    }
     .hero-copy h1 {
       font-size: 5.8vw;
-    }
-    .search-box .search-action {
-      padding-inline: 1.15rem;
     }
     .book-row,
     .book-grid {
@@ -289,33 +233,14 @@
       margin-bottom: 8px;
       text-align: center;
     }
-    .location {
-      justify-content: center;
-      font-size: 0.68rem;
-    }
     .hero-copy h1 {
       font-size: clamp(2.55rem, 11.5vw, 3.45rem);
-      margin: 0.7rem 0 1rem;
+      margin: 0 0 1rem;
     }
     .hero-description {
       margin-inline: auto;
       max-width: 24rem;
       line-height: 1.45;
-    }
-    .hero-search {
-      max-width: 28rem;
-      margin: 1.3rem auto 0;
-      text-align: left;
-    }
-    .search-box .search-action {
-      padding-inline: 1rem;
-    }
-    .hero-search input {
-      padding-left: 2.1rem;
-    }
-    .hero-search svg {
-      left: 12px;
-      width: 18px;
     }
     .shelf-head {
       margin-bottom: 1rem;
@@ -388,17 +313,8 @@
     .hero-copy {
       padding-top: 1.6rem;
     }
-    .hero-search {
-      margin-top: 1rem;
-    }
   }
   @media (max-width: 370px) {
-    .search-box .search-action {
-      padding-inline: 0.75rem;
-    }
-    .hero-search input::placeholder {
-      font-size: 0.84rem;
-    }
     .shelf-head {
       column-gap: 0.5rem;
     }
@@ -408,15 +324,6 @@
     .book-info svg {
       display: none;
     }
-  }
-}
-@media (max-width: 350px) {
-  .hero-search > svg {
-    display: none;
-  }
-  .reading-hero .hero-search input {
-    padding-left: 0.45rem;
-    padding-right: 0.15rem;
   }
 }
 @media (min-width: 1024px) and (max-width: 1170px) {
@@ -455,24 +362,6 @@
 }
 .shelf-track > [data-big] {
   opacity: 1;
-}
-
-/* Letters jump one after another, then rest */
-.jump span {
-  display: inline-block;
-  white-space: pre;
-  animation: letter-jump 2.8s ease-in-out infinite;
-}
-@keyframes letter-jump {
-  0%, 24%, 100% { transform: translateY(0); }
-  12% { transform: translateY(-7px); }
-}
-.jump .astu {
-  display: inline-block;
-  padding: 0.3em 0.65em;
-  border-radius: 999px;
-  background: rgb(var(--accent));
-  color: rgb(var(--on-primary));
 }
 
 /* Categories: one box, liquid fills each part on hover */
@@ -702,26 +591,58 @@ div.categories.categories { overscroll-behavior-x: contain; }
   inset: 0;
   pointer-events: none;
   background:
-    radial-gradient(ellipse at 20% 45%, rgb(9 11 36 / 0.8), transparent 60%),
-    linear-gradient(115deg, rgb(13 16 48 / 0.94) 20%, rgb(68 28 120 / 0.72) 55%, rgb(0 128 140 / 0.5));
+    radial-gradient(ellipse 55% 60% at 50% 52%, rgb(9 11 36 / 0.88) 35%, transparent),
+    linear-gradient(115deg, rgb(13 16 48 / 0.8) 10%, rgb(68 28 120 / 0.7) 55%, rgb(0 128 140 / 0.5));
 }
 .reading-hero > .wrap {
   position: relative;
   z-index: 1;
 }
 .reading-hero .hero-copy {
+  width: min(100%, 640px);
+  margin-inline: auto;
+  text-align: center;
   color: #fff;
   text-shadow: 0 2px 12px rgb(0 0 0 / 0.6);
 }
-.reading-hero .hero-copy :is(h1, .hero-description, .location, .benefits, .benefits svg) {
+.reading-hero .hero-copy :is(h1, .hero-description) {
   color: #fff;
 }
 .reading-hero .hero-copy h1 em {
   color: #5eead4;
 }
-.reading-hero .hero-search {
+.reading-hero .hero-description {
+  margin-inline: auto;
+}
+.hero-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 2rem;
+  padding: 1.3rem 2.2rem;
+  border-radius: 999px;
+  background: #5eead4;
+  color: #0d1030;
+  font-size: 1.08rem;
+  font-weight: 600;
   text-shadow: none;
-  color: rgb(var(--text));
+  box-shadow: 0 10px 30px -8px rgb(0 0 0 / 0.6);
+  transition: background-color 0.2s, transform 0.2s;
+}
+.hero-cta:hover {
+  background: #99f6e4;
+}
+.hero-cta:active {
+  transform: scale(0.98);
+}
+.hero-cta:focus-visible {
+  outline-color: #fff;
+}
+.hero-cta svg {
+  transition: transform 0.2s;
+}
+.hero-cta:hover svg {
+  transform: translateX(3px);
 }
 @media (max-width: 720px) {
   .reading-hero .book-wall {

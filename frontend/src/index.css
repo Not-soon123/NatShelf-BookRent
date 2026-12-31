@@ -1,6 +1,7 @@
 @import "./themes.css";
 @import "./covers.css";
 @import "./shelf.css";
+@import "./nav.css";
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -82,7 +83,7 @@
     width: 1.42em;
   }
   .main-nav a {
-    @apply relative py-2.5 text-[.95rem] font-semibold transition-colors hover:text-accent;
+    @apply relative py-2.5 text-[.95rem] font-medium transition-colors hover:text-accent;
   }
   .main-nav a[aria-current] {
     @apply text-accent;
@@ -205,10 +206,6 @@
   }
 }
 @media (max-width: 365px) {
-  .site-nav .wordmark {
-    font-size: 1.32rem;
-    gap: 5px;
-  }
   .site-nav .chat-widget.docked {
     width: 36px;
   }

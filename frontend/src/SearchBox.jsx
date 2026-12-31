@@ -3,7 +3,7 @@ import { Search } from "lucide-react";
 import { Cover } from "./ui";
 
 // Search field that lists matching books while the user types.
-export default function SearchBox({ books, value, onChange, onSubmit, onPick, button, className = "" }) {
+export default function SearchBox({ books, value, onChange, onSubmit, onPick, className = "" }) {
   const [own, setOwn] = useState("");
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
@@ -74,7 +74,6 @@ export default function SearchBox({ books, value, onChange, onSubmit, onPick, bu
         onBlur={() => setOpen(false)}
         onKeyDown={keys}
       />
-      {button && <button className="btn search-action">Search</button>}
       {show && (
         <ul
           id={id}

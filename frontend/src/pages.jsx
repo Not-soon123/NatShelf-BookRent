@@ -11,8 +11,6 @@ import {
   CalendarDays,
   Truck,
   X,
-  Wallet,
-  MapPin,
   Feather,
   Landmark,
   Sprout,
@@ -135,58 +133,17 @@ export function Home() {
         <BookWall books={data || []} onPick={setPicked} />
         <div className="wrap relative">
           <div className="hero-copy">
-            <p className="location">
-              <MapPin size={16} strokeWidth={2.3} />
-              <span className="jump" aria-hidden="true">
-                {[..."Book rentals at "].map((c, i) => (
-                  <span key={i} style={{ animationDelay: `${i * 0.07}s` }}>
-                    {c}
-                  </span>
-                ))}
-                <b className="astu">
-                  {[..."ASTU"].map((c, i) => (
-                    <span key={i} style={{ animationDelay: `${(i + 16) * 0.07}s` }}>
-                      {c}
-                    </span>
-                  ))}
-                </b>
-              </span>
-              <span className="sr-only">Book rentals at ASTU</span>
-            </p>
             <h1>
               Your next read,
               <br />
-              <em>
-                delivered.
-                <svg viewBox="0 0 320 16" aria-hidden="true">
-                  <path fill="currentColor" d="M1 13Q96 -6 243 3Q296 6 319 12Q302 11 260 10Q126 4 12 16Z" />
-                </svg>
-              </em>
+              <em>delivered.</em>
             </h1>
             <p className="hero-description">
               Rent Amharic and English books and get them delivered straight to your dorm.
             </p>
-            <SearchBox
-              books={data}
-              onPick={setPicked}
-              button
-              className="hero-search"
-              onSubmit={(q) => (location.hash = "#/books?q=" + encodeURIComponent(q))}
-            />
-            <ul className="benefits">
-              <li>
-                <Truck />
-                Dorm delivery
-              </li>
-              <li>
-                <CalendarDays />
-                Daily rates in ETB
-              </li>
-              <li>
-                <Wallet />
-                No online payment
-              </li>
-            </ul>
+            <a href="#/books" className="hero-cta">
+              Browse books <ArrowRight size={20} aria-hidden="true" />
+            </a>
           </div>
         </div>
       </header>
@@ -324,7 +281,7 @@ export const How = () => (
               <span className="category-icon mb-5">
                 <Icon />
               </span>
-              <span className="font-display text-3xl italic text-accent">0{i + 1}</span>
+              <span className="font-display text-3xl font-semibold italic text-accent">0{i + 1}</span>
             </div>
             <h2 className="text-2xl">{title}</h2>
             <p className="mt-3 text-[.95rem] text-text-muted">{text}</p>

@@ -1,0 +1,202 @@
+/* Header: a thin strip along the top edge that dips into a curved tab,
+   with separate pills on both sides. The page shows through the gaps. */
+:root {
+  --nav-h: 86px;
+  --nav-curve: 64px;
+}
+.site-nav {
+  --tab-h: calc(var(--nav-h) - 8px);
+  --strip: calc(var(--tab-h) / 12); /* same share as in the curve drawing */
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  height: var(--nav-h);
+  pointer-events: none; /* only the tab and pills take clicks */
+}
+.site-nav::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--strip);
+  background: rgb(var(--surface));
+}
+.nav-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
+  height: 100%;
+  width: min(1360px, 100% - 48px);
+  margin-inline: auto;
+}
+.nav-side {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  height: var(--tab-h);
+  padding-top: var(--strip); /* centers the pills between the strip and the tab edge */
+}
+.nav-side.end {
+  justify-content: flex-end;
+}
+.nav-side > *,
+.nav-tab {
+  pointer-events: auto;
+}
+.nav-tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--tab-h);
+  margin-inline: var(--nav-curve);
+  padding: var(--strip) 0.25rem 0;
+  background: rgb(var(--surface));
+  filter: drop-shadow(0 4px 10px rgb(var(--overlay) / 0.12));
+  transition: filter 0.2s;
+}
+.nav-curve {
+  position: absolute;
+  top: 0;
+  width: calc(var(--nav-curve) + 1px);
+  height: 100%;
+  fill: rgb(var(--surface));
+  pointer-events: none;
+}
+.nav-curve.left {
+  right: calc(100% - 1px);
+}
+.nav-curve.right {
+  left: calc(100% - 1px);
+  transform: scaleX(-1);
+}
+.nav-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 56px;
+  padding: 0 1.25rem;
+  border-radius: 999px;
+  background: rgb(var(--surface));
+  color: rgb(var(--text));
+  font-size: 0.95rem;
+  font-weight: 500;
+  white-space: nowrap;
+  box-shadow: 0 6px 18px -8px rgb(var(--overlay) / 0.45);
+  transition: background-color 0.2s, color 0.2s;
+}
+.nav-pill:is(a, button):hover {
+  color: rgb(var(--accent));
+}
+.nav-pill.round {
+  width: 56px;
+  padding: 0;
+}
+.nav-pill.solid {
+  background: rgb(var(--primary));
+  color: rgb(var(--on-primary));
+}
+.nav-pill.solid:hover {
+  background: rgb(var(--primary-hover));
+  color: rgb(var(--on-primary));
+}
+.nav-pill.solid svg {
+  transition: transform 0.2s;
+}
+.nav-pill.solid:hover svg {
+  transform: translate(2px, -2px);
+}
+.site-nav .wordmark {
+  font-size: 1.6rem;
+}
+.nav-tab .main-nav {
+  gap: clamp(0.9rem, 1.9vw, 2rem);
+  white-space: nowrap;
+}
+/* once the page scrolls, lift the tab off the content under it */
+.site-nav.scrolled .nav-tab {
+  filter: drop-shadow(0 8px 14px rgb(var(--overlay) / 0.22));
+}
+
+/* the home picture runs up behind the header */
+.reading-hero {
+  margin-top: calc(-1 * var(--nav-h));
+  padding-top: var(--nav-h);
+  /* and fills the first screen, with the text in the middle */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100vh;
+  min-height: 100svh;
+}
+/* covers grow with the screen height, so tall screens have no gaps in the wall */
+.reading-hero .book-wall-tilt {
+  --wall: max(108%, 112vh);
+  width: var(--wall);
+  margin-inline: calc((100% - var(--wall)) / 2);
+}
+
+@media (min-width: 1024px) and (max-width: 1239px) {
+  :root {
+    --nav-curve: 40px;
+  }
+  .nav-row {
+    width: calc(100% - 24px);
+  }
+  .nav-side {
+    gap: 0.4rem;
+  }
+  .nav-pill {
+    padding-inline: 0.9rem;
+    font-size: 0.86rem;
+  }
+  .site-nav .main-nav a {
+    font-size: 0.86rem;
+  }
+  .nav-tab .main-nav {
+    gap: clamp(0.8rem, 1.5vw, 1.2rem);
+  }
+  .nav-pill.solid svg {
+    display: none;
+  }
+  .site-nav .wordmark {
+    font-size: 1.35rem;
+  }
+}
+@media (max-width: 1023px) {
+  :root {
+    --nav-h: 72px;
+    --nav-curve: 34px;
+  }
+  .nav-row {
+    width: calc(100% - 24px);
+  }
+  .nav-pill {
+    min-height: 48px;
+  }
+  .nav-pill.round {
+    width: 48px;
+  }
+  .nav-pill.group {
+    gap: 0;
+    padding: 0 0.2rem;
+  }
+}
+/* booking on a phone: logo only, so Cancel fits */
+@media (max-width: 479px) {
+  .nav-tab .wordmark.locked span {
+    display: none;
+  }
+}
+@media (max-width: 400px) {
+  :root {
+    --nav-curve: 22px;
+  }
+  .nav-row {
+    width: calc(100% - 16px);
+  }
+  .site-nav .wordmark {
+    font-size: 1.32rem;
+    gap: 5px;
+  }
+}
