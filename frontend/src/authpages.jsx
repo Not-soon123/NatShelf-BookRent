@@ -1,9 +1,9 @@
 import EditOrder from "./EditOrder";
-import { useState, useEffect } from "react";
-import { Eye, EyeOff, BookOpen, UserPlus } from "lucide-react";
+import { useState, useEffect, useId } from "react";
+import { ArrowLeft, ArrowRight, Eye, EyeOff } from "lucide-react";
 import { useAuth } from "./auth";
 import { api, BRAND, etb } from "./api";
-import { Empty, ErrorBox, Skeleton } from "./ui";
+import { chatLinks, Empty, ErrorBox, Skeleton, Wordmark } from "./ui";
 
 const nextOf = () => {
   const n = new URLSearchParams(location.hash.split("?")[1] || "").get("next");
@@ -45,20 +45,31 @@ export function RequireAdmin({ children }) {
   );
 }
 
-function FormLabel({ t, children }) {
+// The blank placeholder lets the CSS tell an empty box from a filled one.
+function Field({ label, children, ...input }) {
+  const id = useId();
   return (
-    <label className="block text-sm font-semibold text-text">
-      <span className="mb-1 block">{t}</span>
+    <div className={"auth-field " + (children ? "with-eye" : "")}>
+      <input id={id} placeholder=" " {...input} />
+      <label htmlFor={id}>{label}</label>
       {children}
-    </label>
+    </div>
   );
 }
+
+// The three pictures in classics.webp; x is where each one sits in the file.
+const SHELF = [
+  { x: "0.1%", title: "ፍቅር እስከ መቃብር", author: "ሐዲስ ዓለማየሁ" },
+  { x: "50%", title: "ኦሮማይ", author: "በዓሉ ግርማ" },
+  { x: "99.9%", title: "The Alchemist", author: "Paulo Coelho" },
+];
 
 export function AuthPage({ mode, toast }) {
   const reg = mode === "register";
   const { user, login, register } = useAuth();
   const [f, setF] = useState({ name: "", email: "", phone: "", password: "", confirmPassword: "" }),
     [show, setShow] = useState(false),
+    [pick, setPick] = useState(1),
     [err, setErr] = useState(""),
     [busy, setBusy] = useState(false);
   useEffect(() => {
@@ -78,78 +89,97 @@ export function AuthPage({ mode, toast }) {
       setBusy(false);
     }
   };
+  const book = SHELF[pick];
+  const turn = (step) => setPick((pick + step + SHELF.length) % SHELF.length);
   return (
-    <div className="form-shell">
-      <div className="panel">
-        <span className="icon-tile">{reg ? <UserPlus /> : <BookOpen />}</span>
-        <h1 className="form-heading">{reg ? "Create your account" : "Welcome back"}</h1>
-        <p className="text-[.95rem] text-text-muted">
-          {reg
-            ? "Create an account to rent books and keep track of your bookings."
-            : "Sign in to rent books and see your bookings."}
-        </p>
-        <form onSubmit={submit} className="mt-6 space-y-4">
-          {reg && (
-            <FormLabel t="Full name">
-              <input
-                className="input"
-                placeholder="Full name"
-                required
-                autoComplete="name"
-                value={f.name}
-                onChange={set("name")}
-              />
-            </FormLabel>
-          )}
-          <FormLabel t="Email">
-            <input
-              className="input"
-              placeholder="you@example.com"
+    // always light, whichever theme the rest of the site uses
+    <div className="auth-page" data-theme="clean">
+      {/* the picture's outline: rounded corners and a slanted right edge */}
+      <svg width="0" height="0" className="absolute" aria-hidden="true">
+        <clipPath id="auth-slant" clipPathUnits="objectBoundingBox">
+          <path
+            transform="scale(0.0019342 0.0014663)"
+            d="M36 0H479Q517 0 514.8 40L482.2 642Q480 682 442 682H36A36 36 0 0 1 0 646V36A36 36 0 0 1 36 0Z"
+          />
+        </clipPath>
+      </svg>
+      <section className="auth-picture" aria-label="Books on our shelf">
+        <div className="auth-art" aria-hidden="true">
+          {SHELF.map((b, i) => (
+            <i key={b.x} className={i === pick ? "on" : ""} style={{ "--x": b.x }} />
+          ))}
+        </div>
+        <div className="auth-shelf">
+          On our shelf
+          <a href="#/books">Browse books</a>
+        </div>
+        <div className="auth-book">
+          <p aria-live="polite">
+            <strong>{book.title}</strong>
+            {book.author}
+          </p>
+          <div className="auth-arrows">
+            <button type="button" onClick={() => turn(-1)} aria-label="Previous book">
+              <ArrowLeft size={18} />
+            </button>
+            <button type="button" onClick={() => turn(1)} aria-label="Next book">
+              <ArrowRight size={18} />
+            </button>
+          </div>
+        </div>
+      </section>
+      <div className="auth-side">
+        <div className="auth-top">
+          <Wordmark />
+          <a href="#/" className="auth-home">
+            <ArrowLeft size={15} aria-hidden="true" /> Home
+          </a>
+        </div>
+        <div className="auth-main">
+          <h1>{reg ? "Join us" : "Hi Reader"}</h1>
+          <p>{reg ? `Create your ${BRAND} account` : `Welcome to ${BRAND}`}</p>
+          <form onSubmit={submit} className="auth-form">
+            {reg && (
+              <Field label="Full name" required autoComplete="name" value={f.name} onChange={set("name")} />
+            )}
+            <Field
+              label="Email"
               type="email"
               required
               autoComplete="email"
               value={f.email}
               onChange={set("email")}
             />
-          </FormLabel>
-          {reg && (
-            <FormLabel t="Phone (optional)">
-              <input
-                className="input"
+            {reg && (
+              <Field
+                label="Phone (optional)"
                 type="tel"
                 autoComplete="tel"
-                placeholder="0911223344"
                 value={f.phone}
                 onChange={set("phone")}
               />
-            </FormLabel>
-          )}
-          <FormLabel t="Password">
-            <div className="relative">
-              <input
-                className="input pr-11"
-                type={show ? "text" : "password"}
-                required
-                minLength={reg ? 8 : undefined}
-                autoComplete={reg ? "new-password" : "current-password"}
-                value={f.password}
-                onChange={set("password")}
-              />
+            )}
+            <Field
+              label={reg ? "Password (8+ characters)" : "Password"}
+              type={show ? "text" : "password"}
+              required
+              minLength={reg ? 8 : undefined}
+              autoComplete={reg ? "new-password" : "current-password"}
+              value={f.password}
+              onChange={set("password")}
+            >
               <button
                 type="button"
+                className="auth-eye"
                 onClick={() => setShow(!show)}
                 aria-label={show ? "Hide password" : "Show password"}
-                className="absolute right-0.5 top-1/2 -translate-y-1/2 rounded p-3 text-text-muted hover:text-primary"
               >
                 {show ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>
-            </div>
-            {reg && <span className="mt-1 block text-xs text-text-muted">At least 8 characters.</span>}
-          </FormLabel>
-          {reg && (
-            <FormLabel t="Confirm password">
-              <input
-                className="input"
+            </Field>
+            {reg && (
+              <Field
+                label="Confirm password"
                 type={show ? "text" : "password"}
                 required
                 minLength={8}
@@ -157,25 +187,37 @@ export function AuthPage({ mode, toast }) {
                 value={f.confirmPassword}
                 onChange={set("confirmPassword")}
               />
-            </FormLabel>
-          )}
-          {err && <ErrorBox msg={err} />}
-          <button className="btn w-full py-3" disabled={busy}>
-            {busy ? "Please wait…" : reg ? "Create account" : "Sign in"}
-          </button>
-        </form>
-        <p className="mt-5 text-center text-sm text-text-muted">
-          {reg ? "Already have an account? " : `New to ${BRAND}? `}
-          <a
-            className="font-semibold text-accent hover:underline"
-            href={
-              (reg ? "#/login" : "#/register") +
-              (location.hash.includes("?") ? "?" + location.hash.split("?")[1] : "")
-            }
-          >
-            {reg ? "Sign in" : "Create an account"}
-          </a>
-        </p>
+            )}
+            {err && <ErrorBox msg={err} />}
+            <button className="auth-submit" disabled={busy}>
+              {busy ? "Please wait…" : reg ? "Create account" : "Sign in"}
+            </button>
+          </form>
+          <p className="auth-switch">
+            {reg ? "Already have an account? " : "Don't have an account? "}
+            <a
+              href={
+                (reg ? "#/login" : "#/register") +
+                (location.hash.includes("?") ? "?" + location.hash.split("?")[1] : "")
+              }
+            >
+              {reg ? "Sign in" : "Sign up"}
+            </a>
+          </p>
+        </div>
+        <div className="auth-social">
+          {chatLinks.map(([name, href, Icon]) => (
+            <a
+              key={name}
+              href={href || "#/contact"}
+              target={href ? "_blank" : undefined}
+              rel="noreferrer"
+              aria-label={"Chat with us on " + name}
+            >
+              <Icon size={21} aria-hidden="true" />
+            </a>
+          ))}
+        </div>
       </div>
     </div>
   );

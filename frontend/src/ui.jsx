@@ -1,7 +1,7 @@
 import { flushSync } from "react-dom";
 import { FaTelegram, FaWhatsapp } from "react-icons/fa";
 import { useState, useEffect, useRef } from "react";
-import { BookOpen, Moon, Sun, ShieldCheck, Menu, X, MessageCircle, ChevronDown, ArrowUpRight } from "lucide-react";
+import { BookOpen, Moon, Sun, ShieldCheck, Menu, X, MessageCircle, ChevronDown } from "lucide-react";
 import { useAuth } from "./auth";
 import { BRAND } from "./api";
 import useLockScroll from "./useLockScroll";
@@ -101,22 +101,15 @@ function useTheme() {
   return { dark, toggle };
 }
 
-const ThemeToggle = ({ dark, toggle, className = "" }) => (
+const ThemeToggle = ({ dark, toggle }) => (
   <button
     type="button"
-    className={"nav-pill round " + className}
+    className="nav-icon"
     onClick={toggle}
     aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
   >
     {dark ? <Sun size={20} /> : <Moon size={20} />}
   </button>
-);
-
-// The slope that joins the top strip to the tab. The right side is a mirror image.
-const TabCurve = ({ side }) => (
-  <svg className={"nav-curve " + side} viewBox="0 0 64 72" preserveAspectRatio="none" aria-hidden="true">
-    <path d="M0 0V6C36 6 28 72 64 72V0Z" />
-  </svg>
 );
 
 export const BookCare = () => (
@@ -137,17 +130,10 @@ export function Navbar({ path, locked }) {
   const { user, logout } = useAuth();
   const theme = useTheme();
   const [open, setOpen] = useState(false),
-    [menu, setMenu] = useState(false),
-    [scrolled, setScrolled] = useState(false);
+    [menu, setMenu] = useState(false);
   const box = useRef(null);
   const active = path.startsWith("#/books") ? "#/books" : LINKS.find(([h]) => h === path)?.[0];
 
-  useEffect(() => {
-    const f = () => setScrolled(scrollY > 8);
-    f();
-    addEventListener("scroll", f, { passive: true });
-    return () => removeEventListener("scroll", f);
-  }, []);
   useEffect(() => {
     setOpen(false);
     setMenu(false);
@@ -241,38 +227,35 @@ export function Navbar({ path, locked }) {
 
   return (
     <>
-      <header className={"site-nav " + (scrolled ? "scrolled" : "")}>
-        <div className="nav-row">
-          <div className="nav-side">
-            {!locked && (
-              <span className="nav-pill hidden lg:inline-flex">
-                <Wordmark />
-              </span>
+      <header className="site-nav">
+        <div className="nav-bar">
+          {locked ? (
+            <span className="nav-logo">
+              <img src="/logo.svg" alt={BRAND} />
+            </span>
+          ) : (
+            <a href="#/" className="nav-logo" aria-label={BRAND + " home"}>
+              <img src="/logo.svg" alt="" />
+            </a>
+          )}
+          <span className={"nav-name " + (locked ? "locked" : "lg:hidden")} aria-hidden="true">
+            {BRAND}
+          </span>
+          {!locked && (
+            <nav className="main-nav hidden items-center lg:flex" aria-label="Main">
+              {links}
+            </nav>
+          )}
+          <div className="nav-end">
+            {!locked && !user && (
+              <a href="#/login" className="nav-link hidden lg:inline-flex">
+                Sign in
+              </a>
             )}
-            <ThemeToggle {...theme} className={locked ? "" : "lg:hidden"} />
-          </div>
-          <div className="nav-tab">
-            <TabCurve side="left" />
+            <ThemeToggle {...theme} />
+            <WhatsApp />
             {locked ? (
-              <span className="wordmark locked">
-                <img src="/logo.svg" alt={BRAND} />
-                <span aria-hidden="true">{BRAND}</span>
-              </span>
-            ) : (
-              <>
-                <span className="contents lg:hidden">
-                  <Wordmark />
-                </span>
-                <nav className="main-nav hidden items-center lg:flex" aria-label="Main">
-                  {links}
-                </nav>
-              </>
-            )}
-            <TabCurve side="right" />
-          </div>
-          <div className="nav-side end">
-            {locked ? (
-              <a className="nav-pill" href="#/books" aria-label="Cancel booking">
+              <a className="nav-cta" href="#/books" aria-label="Cancel booking">
                 Cancel<span className="hidden sm:inline">booking</span>
               </a>
             ) : user ? (
@@ -289,15 +272,8 @@ export function Navbar({ path, locked }) {
                   if (!e.currentTarget.contains(e.relatedTarget)) setMenu(false);
                 }}
               >
-                <button
-                  onClick={() => setMenu(!menu)}
-                  aria-expanded={menu}
-                  className="nav-pill !pl-2"
-                >
-                  <span
-                    aria-hidden="true"
-                    className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-on-primary"
-                  >
+                <button onClick={() => setMenu(!menu)} aria-expanded={menu} className="nav-cta !pl-2">
+                  <span aria-hidden="true" className="nav-initial">
                     {initial}
                   </span>
                   <span className="max-w-[8rem] truncate">{user.name.split(" ")[0]}</span>
@@ -306,36 +282,27 @@ export function Navbar({ path, locked }) {
                 {menu && (
                   <div
                     onClick={() => setMenu(false)}
-                    className="pop-in absolute right-0 top-full mt-2 w-60 rounded-xl border border-border bg-surface p-2 text-sm font-semibold shadow-pop"
+                    className="pop-in absolute right-0 top-full mt-4 w-60 rounded-xl border border-border bg-surface p-2 text-sm font-medium text-text shadow-pop"
                   >
                     {account}
                   </div>
                 )}
               </div>
             ) : (
-              <>
-                <a href="#/login" className="nav-pill hidden sm:inline-flex">
-                  Sign in
-                </a>
-                <a href="#/register" className="nav-pill solid hidden lg:inline-flex">
-                  Create account
-                  <ArrowUpRight size={18} aria-hidden="true" />
-                </a>
-              </>
+              <a href="#/register" className="nav-cta hidden lg:inline-flex">
+                Create account
+              </a>
             )}
-            {!locked && <ThemeToggle {...theme} className="hidden lg:inline-flex" />}
-            <div className="nav-pill group lg:contents">
-              <WhatsApp />
+            {!locked && (
               <button
-                className="rounded-full p-2.5 hover:text-accent lg:hidden"
-                hidden={locked}
+                className="nav-cta round lg:hidden"
                 onClick={() => setOpen(true)}
                 aria-label="Open menu"
                 aria-expanded={open}
               >
-                <Menu size={22} />
+                <Menu size={20} />
               </button>
-            </div>
+            )}
           </div>
         </div>
       </header>

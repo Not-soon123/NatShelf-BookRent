@@ -91,7 +91,8 @@ export default function App() {
     );
   return (
     <AuthProvider>
-      <Navbar path={path} locked={locked} />
+      {/* sign in and register are pages of their own, without the site header */}
+      {page.type !== AuthPage && <Navbar path={path} locked={locked} />}
       <main key={path} className="min-h-[70vh] animate-page">
         {page}
       </main>

@@ -1,121 +1,124 @@
-/* Header: a thin strip along the top edge that dips into a curved tab,
-   with separate pills on both sides. The page shows through the gaps. */
+/* Header: one floating dark pill with a round logo on the left, links in the
+   middle and a white button on the right. It looks the same in every theme. */
 :root {
-  --nav-h: 86px;
-  --nav-curve: 64px;
+  --nav-h: 90px; /* space above the bar + the bar + space below */
+  --nav-bar: 62px;
 }
 .site-nav {
-  --tab-h: calc(var(--nav-h) - 8px);
-  --strip: calc(var(--tab-h) / 12); /* same share as in the curve drawing */
   position: sticky;
   top: 0;
   z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   height: var(--nav-h);
-  pointer-events: none; /* only the tab and pills take clicks */
+  pointer-events: none; /* only the bar takes clicks */
 }
-.site-nav::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto;
-  height: var(--strip);
-  background: rgb(var(--surface));
-}
-.nav-row {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
-  height: 100%;
-  width: min(1360px, 100% - 48px);
-  margin-inline: auto;
-}
-.nav-side {
+.nav-bar {
+  --inset: 7px; /* gap between the bar edge and the white shapes */
   display: flex;
   align-items: center;
-  gap: 0.6rem;
-  height: var(--tab-h);
-  padding-top: var(--strip); /* centers the pills between the strip and the tab edge */
-}
-.nav-side.end {
-  justify-content: flex-end;
-}
-.nav-side > *,
-.nav-tab {
-  pointer-events: auto;
-}
-.nav-tab {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: var(--tab-h);
-  margin-inline: var(--nav-curve);
-  padding: var(--strip) 0.25rem 0;
-  background: rgb(var(--surface));
-  filter: drop-shadow(0 4px 10px rgb(var(--overlay) / 0.12));
-  transition: filter 0.2s;
-}
-.nav-curve {
-  position: absolute;
-  top: 0;
-  width: calc(var(--nav-curve) + 1px);
-  height: 100%;
-  fill: rgb(var(--surface));
-  pointer-events: none;
-}
-.nav-curve.left {
-  right: calc(100% - 1px);
-}
-.nav-curve.right {
-  left: calc(100% - 1px);
-  transform: scaleX(-1);
-}
-.nav-pill {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.45rem;
-  min-height: 56px;
-  padding: 0 1.25rem;
+  height: var(--nav-bar);
+  max-width: calc(100% - 24px);
+  padding: var(--inset);
   border-radius: 999px;
-  background: rgb(var(--surface));
-  color: rgb(var(--text));
+  background: #1c1c1e;
+  color: #fff;
   font-size: 0.95rem;
   font-weight: 500;
   white-space: nowrap;
-  box-shadow: 0 6px 18px -8px rgb(var(--overlay) / 0.45);
-  transition: background-color 0.2s, color 0.2s;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1), 0 14px 30px -10px rgb(0 0 0 / 0.45);
+  pointer-events: auto;
 }
-.nav-pill:is(a, button):hover {
-  color: rgb(var(--accent));
+.nav-bar :is(a, button):focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
 }
-.nav-pill.round {
-  width: 56px;
+.nav-logo,
+.nav-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  height: calc(var(--nav-bar) - 2 * var(--inset));
+  border-radius: 999px;
+  background: #fff;
+  color: #1c1c1e;
+}
+.nav-logo,
+.nav-cta.round {
+  width: calc(var(--nav-bar) - 2 * var(--inset));
+}
+.nav-logo img {
+  width: 28px;
+}
+.nav-name {
+  margin-left: 0.7rem;
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+}
+.nav-bar .main-nav {
+  gap: clamp(1.1rem, 2.1vw, 2rem);
+  margin-inline: clamp(1.25rem, 2.3vw, 2.1rem);
+}
+.nav-bar .main-nav a,
+.nav-bar .main-nav a[aria-current],
+.nav-link {
+  color: #fff;
+  font-weight: 400;
+}
+.nav-bar .main-nav a:hover,
+.nav-link:hover {
+  color: rgb(255 255 255 / 0.7);
+}
+.nav-bar .main-nav a[aria-current]::after {
+  background: #fff;
+}
+.nav-end {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-left: auto;
+}
+.nav-link {
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 0.5rem;
+  transition: color 0.2s;
+}
+.nav-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  transition: background-color 0.2s;
+}
+.nav-icon:hover {
+  background: rgb(255 255 255 / 0.12);
+}
+.nav-cta {
+  gap: 0.4rem;
+  padding: 0 1.35rem;
+  transition: background-color 0.2s;
+}
+.nav-cta.round {
   padding: 0;
 }
-.nav-pill.solid {
-  background: rgb(var(--primary));
-  color: rgb(var(--on-primary));
+.nav-cta:hover {
+  background: #dcdce0;
 }
-.nav-pill.solid:hover {
-  background: rgb(var(--primary-hover));
-  color: rgb(var(--on-primary));
-}
-.nav-pill.solid svg {
-  transition: transform 0.2s;
-}
-.nav-pill.solid:hover svg {
-  transform: translate(2px, -2px);
-}
-.site-nav .wordmark {
-  font-size: 1.6rem;
-}
-.nav-tab .main-nav {
-  gap: clamp(0.9rem, 1.9vw, 2rem);
-  white-space: nowrap;
-}
-/* once the page scrolls, lift the tab off the content under it */
-.site-nav.scrolled .nav-tab {
-  filter: drop-shadow(0 8px 14px rgb(var(--overlay) / 0.22));
+.nav-initial {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  background: #1c1c1e;
+  color: #fff;
 }
 
 /* the home picture runs up behind the header */
@@ -136,67 +139,48 @@
   margin-inline: calc((100% - var(--wall)) / 2);
 }
 
-@media (min-width: 1024px) and (max-width: 1239px) {
-  :root {
-    --nav-curve: 40px;
-  }
-  .nav-row {
-    width: calc(100% - 24px);
-  }
-  .nav-side {
-    gap: 0.4rem;
-  }
-  .nav-pill {
-    padding-inline: 0.9rem;
-    font-size: 0.86rem;
-  }
-  .site-nav .main-nav a {
-    font-size: 0.86rem;
-  }
-  .nav-tab .main-nav {
-    gap: clamp(0.8rem, 1.5vw, 1.2rem);
-  }
-  .nav-pill.solid svg {
-    display: none;
-  }
-  .site-nav .wordmark {
-    font-size: 1.35rem;
-  }
-}
 @media (max-width: 1023px) {
   :root {
-    --nav-h: 72px;
-    --nav-curve: 34px;
+    --nav-h: 76px;
+    --nav-bar: 56px;
   }
-  .nav-row {
-    width: calc(100% - 24px);
+  .nav-bar {
+    --inset: 6px;
+    width: min(560px, 100% - 24px);
   }
-  .nav-pill {
-    min-height: 48px;
+  .nav-logo img {
+    width: 25px;
   }
-  .nav-pill.round {
-    width: 48px;
+  .nav-end {
+    gap: 0.15rem;
   }
-  .nav-pill.group {
-    gap: 0;
-    padding: 0 0.2rem;
+  .site-nav .chat-widget.docked > button {
+    color: #fff;
+    border-color: transparent;
+  }
+  /* chat links open just below the bar */
+  .site-nav .chat-widget.docked > div {
+    margin-top: 17px;
   }
 }
-/* booking on a phone: logo only, so Cancel fits */
+/* booking: only the name and Cancel are left, so keep some space between them */
+@media (min-width: 1024px) {
+  .nav-name.locked {
+    margin-right: 2.5rem;
+  }
+}
+/* and show the logo only on phones, so Cancel fits */
 @media (max-width: 479px) {
-  .nav-tab .wordmark.locked span {
+  .nav-name.locked {
     display: none;
   }
 }
-@media (max-width: 400px) {
-  :root {
-    --nav-curve: 22px;
+@media (max-width: 359px) {
+  .nav-name {
+    margin-left: 0.5rem;
+    font-size: 1.05rem;
   }
-  .nav-row {
-    width: calc(100% - 16px);
-  }
-  .site-nav .wordmark {
-    font-size: 1.32rem;
-    gap: 5px;
+  .nav-icon {
+    width: 38px;
   }
 }
