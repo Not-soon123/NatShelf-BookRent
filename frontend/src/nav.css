@@ -1,0 +1,204 @@
+/* Header: one floating pill. Colors come from the theme, like every other box. */
+:root {
+  --nav-h: 90px; /* space above the bar + the bar + space below */
+  --nav-bar: 62px;
+}
+.site-nav {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--nav-h);
+  pointer-events: none; /* only the bar takes clicks */
+}
+.nav-bar {
+  --inset: 7px; /* gap between the bar edge and the white shapes */
+  display: flex;
+  align-items: center;
+  height: var(--nav-bar);
+  max-width: calc(100% - 24px);
+  padding: var(--inset);
+  border-radius: 999px;
+  background: rgb(var(--surface));
+  color: rgb(var(--text));
+  font-size: 0.95rem;
+  font-weight: 500;
+  white-space: nowrap;
+  border: 1px solid rgb(var(--border));
+  box-shadow: 0 14px 30px -12px rgb(var(--overlay) / 0.45);
+  pointer-events: auto;
+}
+.nav-bar :is(a, button):focus-visible {
+  outline: 2px solid rgb(var(--accent));
+  outline-offset: 2px;
+}
+.nav-logo,
+.nav-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  height: calc(var(--nav-bar) - 2 * var(--inset));
+  border-radius: 999px;
+  background: rgb(var(--primary));
+  color: rgb(var(--on-primary));
+}
+.nav-logo {
+  background: rgb(var(--gradient-end));
+}
+.nav-logo,
+.nav-cta.round {
+  width: calc(var(--nav-bar) - 2 * var(--inset));
+}
+.nav-logo img {
+  width: 28px;
+}
+.nav-name {
+  margin-left: 0.7rem;
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+}
+.nav-bar .main-nav {
+  gap: clamp(1.1rem, 2.1vw, 2rem);
+  margin-inline: clamp(1.25rem, 2.3vw, 2.1rem);
+}
+.nav-bar .main-nav a,
+.nav-bar .main-nav a[aria-current],
+.nav-link {
+  color: rgb(var(--text));
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.nav-bar .main-nav a:hover,
+.nav-link:hover {
+  color: rgb(var(--accent));
+}
+.nav-bar .main-nav a[aria-current]::after {
+  background: rgb(var(--accent));
+}
+.nav-end {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-left: auto;
+}
+.nav-link {
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 0.5rem;
+  transition: color 0.2s;
+}
+.nav-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  transition: background-color 0.2s;
+}
+.nav-icon:hover {
+  background: rgb(var(--text) / 0.08);
+}
+.nav-cta {
+  gap: 0.4rem;
+  padding: 0 1.35rem;
+  transition: background-color 0.2s;
+}
+.nav-cta.round {
+  padding: 0;
+}
+.nav-cta:hover {
+  background: rgb(var(--primary-hover));
+}
+.nav-initial {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  background: rgb(var(--surface));
+  color: rgb(var(--text));
+}
+
+/* the home picture runs up behind the header */
+.reading-hero {
+  margin-top: calc(-1 * var(--nav-h));
+  padding-top: var(--nav-h);
+  /* and fills the first screen, with the text in the middle */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100vh;
+  min-height: 100svh;
+}
+/* covers grow with the screen height, so tall screens have no gaps in the wall */
+.reading-hero .book-wall-tilt {
+  --wall: max(108%, 112vh);
+  width: var(--wall);
+  margin-inline: calc((100% - var(--wall)) / 2);
+}
+
+@media (max-width: 1023px) {
+  :root {
+    --nav-h: 76px;
+    --nav-bar: 56px;
+  }
+  .nav-bar {
+    --inset: 6px;
+    width: min(560px, 100% - 24px);
+  }
+  .nav-logo img {
+    width: 25px;
+  }
+  .nav-end {
+    gap: 0.15rem;
+  }
+  .site-nav .chat-widget.docked > button {
+    color: rgb(var(--text));
+    border-color: transparent;
+  }
+  /* chat links open just below the bar */
+  .site-nav .chat-widget.docked > div {
+    margin-top: 17px;
+  }
+}
+/* wide screens: a roomy bar, but never edge to edge. Equal side columns keep the links
+   (or the name, while booking) in the exact middle. */
+@media (min-width: 1024px) {
+  .nav-bar {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    width: min(1120px, 100% - 48px);
+    max-width: none;
+  }
+  .nav-end {
+    justify-self: end;
+  }
+  .nav-name.locked {
+    margin-left: 0;
+  }
+}
+/* booking on a phone: show the logo only, so Cancel fits */
+@media (max-width: 479px) {
+  .nav-name.locked {
+    display: none;
+  }
+}
+@media (max-width: 359px) {
+  .nav-name {
+    margin-left: 0.5rem;
+    font-size: 1.05rem;
+  }
+  .nav-icon {
+    width: 38px;
+  }
+}
+
+[data-theme="dark"] .nav-logo img {
+  filter: brightness(0) invert(1);
+}
