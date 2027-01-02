@@ -1,10 +1,10 @@
 
 import EditOrder from "./EditOrder";
-import { useState, useEffect, useId } from "react";
-import { Eye, EyeOff, ArrowLeft, BookOpen } from "lucide-react";
+import { useState, useEffect } from "react";
+import { Eye, EyeOff } from "lucide-react";
 import { useAuth } from "./auth";
-import { api, etb } from "./api";
-import { Empty, ErrorBox, Skeleton } from "./ui";
+import { api, etb, BRAND } from "./api";
+import { Empty, ErrorBox, Skeleton, Wordmark } from "./ui";
 
 // Safely determine where the user should go after authentication.
 const nextOf = () => {
@@ -65,267 +65,132 @@ export function RequireAdmin({ children }) {
   );
 }
 
-// Reusable floating-label input.
-function Field({ label, children, ...input }) {
-  const id = useId();
-
+function FormLabel({ t, children }) {
   return (
-    <div className={`auth-field ${children ? "with-eye" : ""}`}>
-      <input
-        id={id}
-        placeholder=" "
-        {...input}
-      />
-
-      <label htmlFor={id}>{label}</label>
-
+    <label className="block text-sm font-semibold text-text">
+      <span className="mb-1 block">{t}</span>
       {children}
-    </div>
+    </label>
   );
 }
 
-// Login and registration page.
 export function AuthPage({ mode, toast }) {
   const reg = mode === "register";
-
   const { user, login, register } = useAuth();
-
-  const [f, setF] = useState({
-    name: "",
-    email: "",
-    phone: "",
-    password: "",
-    confirmPassword: "",
-  });
-
-  const [show, setShow] = useState(false);
-  const [err, setErr] = useState("");
-  const [busy, setBusy] = useState(false);
-
-  // Redirect already authenticated users.
+  const [f, setF] = useState({ name: "", email: "", phone: "", password: "", confirmPassword: "" }),
+    [show, setShow] = useState(false),
+    [err, setErr] = useState(""),
+    [busy, setBusy] = useState(false);
   useEffect(() => {
-    if (user) {
-      location.hash = nextOf();
-    }
+    if (user) location.hash = nextOf();
   }, [user]);
-
-  // Update form values.
-  const set = (key) => (e) => {
-    const value = e.target.value;
-
-    setF((previous) => ({
-      ...previous,
-      [key]: value,
-    }));
-  };
-
-  // Submit login or registration.
+  const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
   const submit = async (e) => {
     e.preventDefault();
-
     setErr("");
     setBusy(true);
-
     try {
-      if (reg) {
-        if (f.password !== f.confirmPassword) {
-          throw new Error("Passwords do not match.");
-        }
-
-        await register(f);
-      } else {
-        await login(f.email, f.password);
-      }
-
+      reg ? await register(f) : await login(f.email, f.password);
       toast(reg ? "Account created" : "Signed in");
-    } catch (error) {
-      setErr(error.message || "Something went wrong.");
+    } catch (x) {
+      setErr(x.message);
     } finally {
       setBusy(false);
     }
   };
-
-  // Progress indicators for the bookshelf illustration.
-  const emailValid = /\S+@\S+\.\S+/.test(f.email);
-
+  // one empty place on the shelf for each required field
+  const email = /\S+@\S+\.\S+/.test(f.email);
   const filled = reg
-    ? [
-        Boolean(f.name.trim()),
-        emailValid,
-        f.password.length >= 8,
-        Boolean(
-          f.confirmPassword &&
-          f.confirmPassword === f.password
-        ),
-      ]
-    : [
-        emailValid,
-        Boolean(f.password),
-      ];
-
+    ? [f.name.trim(), email, f.password.length >= 8, f.confirmPassword && f.confirmPassword === f.password]
+    : [email, f.password];
   return (
-    <main className="auth-page">
-
-      {/* Left visual section */}
-      <section className="auth-picture">
-        <div className="auth-picture-content">
-
-          <a href="#/" className="auth-brand">
-            <span className="auth-brand-icon">
-              <BookOpen size={25} />
-            </span>
-            <span>NatShelf</span>
-          </a>
-
-          <div className="auth-visual">
-            <div className="auth-visual-label">
-              YOUR NEXT CHAPTER STARTS HERE
-            </div>
-
-            <h2>
-              Every book has
-              <br />
-              a story.
-              <br />
-              <span>Find yours.</span>
-            </h2>
-
-            <p>
-              Discover books, reserve your favourites,
-              and make reading part of your everyday life.
-            </p>
-
-            <div className="auth-books" aria-hidden="true">
-              <div className="auth-book book-one">
-                <span>READ</span>
-              </div>
-
-              <div className="auth-book book-two">
-                <span>EXPLORE</span>
-              </div>
-
-              <div className="auth-book book-three">
-                <span>GROW</span>
-              </div>
-            </div>
-          </div>
-
-          <p className="auth-picture-footer">
-            A better way to discover and rent books.
-          </p>
+    <div className="form-shell flex min-h-screen flex-col justify-center">
+      <div className="mb-5 flex items-center justify-between">
+        <Wordmark />
+        <a href="#/" className="text-link">
+          Back to home
+        </a>
+      </div>
+      <div className="panel">
+        <div className="auth-shelf" aria-hidden="true">
+          <i />
+          <i />
+          <i />
+          {filled.map((done, i) => (
+            <b key={mode + i} className={done ? "on" : ""} />
+          ))}
+          <i />
+          <i />
         </div>
-      </section>
-
-      {/* Right form section */}
-      <section className="auth-side">
-
-        <div className="auth-top">
-          <a href="#/" className="auth-back">
-            <ArrowLeft size={16} />
-            Back to home
-          </a>
-        </div>
-
-        <div className="auth-main">
-
-          <div className="auth-heading">
-            <div className="auth-eyebrow">
-              {reg ? "JOIN OUR COMMUNITY" : "WELCOME BACK"}
-            </div>
-
-            <h1>
-              {reg
-                ? "Create your account"
-                : "Good to see you again."}
-            </h1>
-
-            <p>
-              {reg
-                ? "Create an account and start discovering your next favourite book."
-                : "Sign in to manage your reservations and continue reading."}
-            </p>
-          </div>
-
-          {/* Form progress */}
-          <div className="auth-shelf" aria-hidden="true">
-            {filled.map((done, i) => (
-              <span
-                key={mode + i}
-                className={done ? "on" : ""}
-              />
-            ))}
-          </div>
-
-          <form
-            onSubmit={submit}
-            className="auth-form"
-          >
-
-            {/* Full name */}
-            {reg && (
-              <Field
-                label="Full name"
-                type="text"
+        <h1 className="form-heading">{reg ? "Create your account" : "Welcome back"}</h1>
+        <p className="text-[.95rem] text-text-muted">
+          {reg
+            ? "Create an account to rent books and keep track of your bookings."
+            : "Sign in to rent books and see your bookings."}{" "}
+          Fill in the form to complete the shelf.
+        </p>
+        <form onSubmit={submit} className="mt-6 space-y-4">
+          {reg && (
+            <FormLabel t="Full name">
+              <input
+                className="input"
+                placeholder="Full name"
                 required
                 autoComplete="name"
                 value={f.name}
                 onChange={set("name")}
               />
-            )}
-
-            {/* Email */}
-            <Field
-              label="Email address"
+            </FormLabel>
+          )}
+          <FormLabel t="Email">
+            <input
+              className="input"
+              placeholder="you@example.com"
               type="email"
               required
               autoComplete="email"
               value={f.email}
               onChange={set("email")}
             />
-
-            {/* Phone */}
-            {reg && (
-              <Field
-                label="Phone number (optional)"
+          </FormLabel>
+          {reg && (
+            <FormLabel t="Phone (optional)">
+              <input
+                className="input"
                 type="tel"
                 autoComplete="tel"
+                placeholder="0911223344"
                 value={f.phone}
                 onChange={set("phone")}
               />
-            )}
-
-            {/* Password */}
-            <Field
-              label="Password"
-              type={show ? "text" : "password"}
-              required
-              minLength={reg ? 8 : undefined}
-              autoComplete={
-                reg ? "new-password" : "current-password"
-              }
-              value={f.password}
-              onChange={set("password")}
-            >
+            </FormLabel>
+          )}
+          <FormLabel t="Password">
+            <div className="relative">
+              <input
+                className="input pr-11"
+                type={show ? "text" : "password"}
+                required
+                minLength={reg ? 8 : undefined}
+                autoComplete={reg ? "new-password" : "current-password"}
+                value={f.password}
+                onChange={set("password")}
+              />
               <button
                 type="button"
-                className="auth-eye"
-                onClick={() => setShow((previous) => !previous)}
-                aria-label={
-                  show ? "Hide password" : "Show password"
-                }
+                onClick={() => setShow(!show)}
+                aria-label={show ? "Hide password" : "Show password"}
+                className="absolute right-0.5 top-1/2 -translate-y-1/2 rounded p-3 text-text-muted hover:text-primary"
               >
-                {show ? (
-                  <EyeOff size={19} />
-                ) : (
-                  <Eye size={19} />
-                )}
+                {show ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>
-            </Field>
-
-            {/* Confirm password */}
-            {reg && (
-              <Field
-                label="Confirm password"
+            </div>
+            {reg && <span className="mt-1 block text-xs text-text-muted">At least 8 characters.</span>}
+          </FormLabel>
+          {reg && (
+            <FormLabel t="Confirm password">
+              <input
+                className="input"
                 type={show ? "text" : "password"}
                 required
                 minLength={8}
@@ -333,51 +198,27 @@ export function AuthPage({ mode, toast }) {
                 value={f.confirmPassword}
                 onChange={set("confirmPassword")}
               />
-            )}
-
-            {/* Error message */}
-            {err && <ErrorBox msg={err} />}
-
-            {/* Submit */}
-            <button
-              className="auth-submit"
-              disabled={busy}
-              type="submit"
-            >
-              {busy
-                ? "Please wait..."
-                : reg
-                  ? "Create account"
-                  : "Sign in"}
-            </button>
-
-          </form>
-
-          {/* Switch between login and registration */}
-          <p className="auth-switch">
-            {reg
-              ? "Already have an account?"
-              : "Don't have an account?"}
-
-            <a
-              href={
-                (reg ? "#/login" : "#/register") +
-                (location.hash.includes("?")
-                  ? "?" + location.hash.split("?")[1]
-                  : "")
-              }
-            >
-              {reg ? "Sign in" : "Create an account"}
-            </a>
-          </p>
-
-          <p className="auth-terms">
-            By continuing, you agree to use NatShelf responsibly.
-          </p>
-
-        </div>
-      </section>
-    </main>
+            </FormLabel>
+          )}
+          {err && <ErrorBox msg={err} />}
+          <button className="btn w-full py-3" disabled={busy}>
+            {busy ? "Please wait…" : reg ? "Create account" : "Sign in"}
+          </button>
+        </form>
+        <p className="mt-5 text-center text-sm text-text-muted">
+          {reg ? "Already have an account? " : `New to ${BRAND}? `}
+          <a
+            className="font-semibold text-accent hover:underline"
+            href={
+              (reg ? "#/login" : "#/register") +
+              (location.hash.includes("?") ? "?" + location.hash.split("?")[1] : "")
+            }
+          >
+            {reg ? "Sign in" : "Create an account"}
+          </a>
+        </p>
+      </div>
+    </div>
   );
 }
 
