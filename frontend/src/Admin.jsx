@@ -115,7 +115,7 @@ export default function Admin({ toast }) {
             ["Active rentals", stats.active],
             ["Revenue", etb(stats.revenue)],
           ].map(([a, b]) => (
-            <div key={a} className="rounded-xl bg-surface p-4 border border-border shadow-card">
+            <div key={a} className="rounded-2xl bg-surface p-4 border border-border shadow-card">
               <p className="text-xs text-text-muted">{a}</p>
               <p className="mt-1 text-2xl font-bold text-primary">{b}</p>
             </div>
@@ -128,7 +128,7 @@ export default function Admin({ toast }) {
             key={t}
             onClick={() => setTab(t)}
             aria-pressed={tab === t}
-            className={`rounded-lg px-5 py-2.5 text-sm font-semibold capitalize ${tab === t ? "bg-primary text-on-primary" : "bg-surface"}`}
+            className={`rounded-full px-5 py-2.5 text-sm font-semibold capitalize ${tab === t ? "bg-primary text-on-primary" : "bg-surface"}`}
           >
             {t}
           </button>

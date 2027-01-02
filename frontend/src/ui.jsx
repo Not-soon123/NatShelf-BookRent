@@ -51,7 +51,7 @@ export const Empty = ({ text, children }) => (
 export const ErrorBox = ({ msg }) => (
   <div
     role="alert"
-    className="rounded border-l-4 border-danger bg-danger/10 p-4 text-sm font-medium text-danger"
+    className="rounded-lg border-l-4 border-danger bg-danger/10 p-4 text-sm font-medium text-danger"
   >
     {msg}
   </div>

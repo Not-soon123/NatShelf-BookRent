@@ -1,4 +1,5 @@
 // Pop-up where the admin frames a book cover: drag to move, slider to zoom.
+import { assetUrl } from "./api";
 import { useState, useRef, useEffect } from "react";
 import useLockScroll from "./useLockScroll";
 
@@ -71,7 +72,8 @@ export default function PhotoFramer({ src, onSave, onCancel }) {
         >
           <img
             ref={img}
-            src={src}
+            crossOrigin="anonymous"
+            src={assetUrl(src)}
             alt="Cover being framed"
             draggable="false"
             onLoad={(e) => setSize({ w: e.target.naturalWidth, h: e.target.naturalHeight })}

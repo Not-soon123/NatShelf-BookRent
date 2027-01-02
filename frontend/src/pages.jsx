@@ -501,7 +501,7 @@ export function Catalog() {
             <option key={l}>{l}</option>
           ))}
         </select>
-        <div className="flex rounded-xl border border-border bg-surface p-1 sm:col-span-2 sm:justify-self-start lg:col-auto">
+        <div className="flex rounded-full border border-border bg-surface p-1 sm:col-span-2 sm:justify-self-start lg:col-auto">
           {[
             [false, "All books", data?.length],
             [true, "Available now", data?.filter((b) => b.available_copies > 0).length],
@@ -511,7 +511,7 @@ export function Catalog() {
               onClick={() => setAvail(value)}
               aria-pressed={avail === value}
               className={
-                "flex-1 whitespace-nowrap rounded-lg px-2 py-2 text-sm font-semibold transition-colors sm:px-4 " +
+                "flex-1 whitespace-nowrap rounded-full px-2 py-2 text-sm font-semibold transition-colors sm:px-4 " +
                 (avail === value ? "bg-primary text-on-primary" : "text-text-muted hover:text-primary")
               }
             >
@@ -542,7 +542,7 @@ export function Catalog() {
             <button
               key={i}
               className={
-                "rounded-lg p-2.5 " +
+                "rounded-full p-2.5 " +
                 (list === !!i ? "bg-primary/10 text-primary" : "text-text-muted hover:bg-surface")
               }
               aria-pressed={list === !!i}
@@ -617,7 +617,7 @@ export function Detail({ id, toast, onBooked, onLock }) {
         if (!last) return;
         setF((p) => ({
           ...p,
-          phone: !p.phone || p.phone === user.phone ? last.phone_number : p.phone,
+          phone: !p.phone || p.phone === user?.phone ? last.phone_number : p.phone,
           block: p.block || last.block,
           dorm: p.dorm || last.dorm_number,
         }));

@@ -1,3 +1,4 @@
+// Sample data used by the seed script and the cover designs.
 // Sample books shown the first time the app opens. "subject" is the category, "course_code" holds the language.
 export const CATEGORIES = ["Fiction", "Non-fiction", "Self-improvement", "Psychology"];
 export const LANGUAGES = ["Amharic", "English"];
@@ -96,5 +97,3 @@ export const SEED_BOOKS = [
   }
 ];
 
-// Demo admin login (visible in the code, so never use it for a real site)
-export const DEMO_ADMIN = { id: 1, name: "Admin", email: "admin@campusshelf.test", phone: "", role: "admin", password: "admin1234" };

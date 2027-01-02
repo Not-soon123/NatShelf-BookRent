@@ -1,13 +1,18 @@
-import { Children, useEffect, useState } from "react";
+import { Children, cloneElement, useEffect, useState } from "react";
 import useEmblaCarousel from "embla-carousel-react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useReducedMotion } from "motion/react";
 
 export default function Shelf({ children, label }) {
   const reduce = useReducedMotion();
-  // open on the middle book, so there are books on both sides
-  const [start] = useState(() => Math.floor((Children.count(children) - 1) / 2));
-  const [viewport, embla] = useEmblaCarousel({ startIndex: start, align: "center", containScroll: false, slidesToScroll: 1, duration: 34 });
+  const books = Children.toArray(children);
+  const loop = books.length > 1;
+  // a short row is repeated, so there are always enough books to go round
+  const copies = loop ? Math.ceil(12 / books.length) : 1;
+  const slides = Array.from({ length: copies }, (_, c) => books.map((book) => cloneElement(book, { key: c + "-" + book.key }))).flat();
+  // open on the middle book
+  const [start] = useState(() => Math.floor((books.length - 1) / 2));
+  const [viewport, embla] = useEmblaCarousel({ loop, startIndex: start, align: "center", containScroll: false, slidesToScroll: 1, duration: 34 });
   const [arrows, setArrows] = useState([false, false]);
   useEffect(() => {
     if (!embla) return;
@@ -37,7 +42,7 @@ export default function Shelf({ children, label }) {
       }}
     >
       <div ref={viewport} tabIndex={0} className="overflow-hidden">
-        <div className="shelf-track">{children}</div>
+        <div className="shelf-track">{slides}</div>
       </div>
       {arrows.some(Boolean) && (
         <div className="shelf-buttons">

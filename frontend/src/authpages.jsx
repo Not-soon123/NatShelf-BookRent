@@ -1,9 +1,9 @@
 import EditOrder from "./EditOrder";
-import { useState, useEffect, useId } from "react";
-import { ArrowLeft, ArrowRight, Eye, EyeOff } from "lucide-react";
+import { useState, useEffect } from "react";
+import { Eye, EyeOff } from "lucide-react";
 import { useAuth } from "./auth";
 import { api, BRAND, etb } from "./api";
-import { chatLinks, Empty, ErrorBox, Skeleton, Wordmark } from "./ui";
+import { Empty, ErrorBox, Skeleton, Wordmark } from "./ui";
 
 const nextOf = () => {
   const n = new URLSearchParams(location.hash.split("?")[1] || "").get("next");
@@ -89,61 +89,54 @@ export function AuthPage({ mode, toast }) {
       setBusy(false);
     }
   };
-  const book = SHELF[pick];
-  const turn = (step) => setPick((pick + step + SHELF.length) % SHELF.length);
+  // one empty place on the shelf for each required field
+  const email = /\S+@\S+\.\S+/.test(f.email);
+  const filled = reg
+    ? [f.name.trim(), email, f.password.length >= 8, f.confirmPassword && f.confirmPassword === f.password]
+    : [email, f.password];
   return (
-    // always light, whichever theme the rest of the site uses
-    <div className="auth-page" data-theme="clean">
-      {/* the picture's outline: rounded corners and a slanted right edge */}
-      <svg width="0" height="0" className="absolute" aria-hidden="true">
-        <clipPath id="auth-slant" clipPathUnits="objectBoundingBox">
-          <path
-            transform="scale(0.0019342 0.0014663)"
-            d="M36 0H479Q517 0 514.8 40L482.2 642Q480 682 442 682H36A36 36 0 0 1 0 646V36A36 36 0 0 1 36 0Z"
-          />
-        </clipPath>
-      </svg>
-      <section className="auth-picture" aria-label="Books on our shelf">
-        <div className="auth-art" aria-hidden="true">
-          {SHELF.map((b, i) => (
-            <i key={b.x} className={i === pick ? "on" : ""} style={{ "--x": b.x }} />
+    <div className="form-shell flex min-h-screen flex-col justify-center">
+      <div className="mb-5 flex items-center justify-between">
+        <Wordmark />
+        <a href="#/" className="text-link">
+          Back to home
+        </a>
+      </div>
+      <div className="panel">
+        <div className="auth-shelf" aria-hidden="true">
+          <i />
+          <i />
+          <i />
+          {filled.map((done, i) => (
+            <b key={mode + i} className={done ? "on" : ""} />
           ))}
+          <i />
+          <i />
         </div>
-        <div className="auth-shelf">
-          On our shelf
-          <a href="#/books">Browse books</a>
-        </div>
-        <div className="auth-book">
-          <p aria-live="polite">
-            <strong>{book.title}</strong>
-            {book.author}
-          </p>
-          <div className="auth-arrows">
-            <button type="button" onClick={() => turn(-1)} aria-label="Previous book">
-              <ArrowLeft size={18} />
-            </button>
-            <button type="button" onClick={() => turn(1)} aria-label="Next book">
-              <ArrowRight size={18} />
-            </button>
-          </div>
-        </div>
-      </section>
-      <div className="auth-side">
-        <div className="auth-top">
-          <Wordmark />
-          <a href="#/" className="auth-home">
-            <ArrowLeft size={15} aria-hidden="true" /> Home
-          </a>
-        </div>
-        <div className="auth-main">
-          <h1>{reg ? "Join us" : "Hi Reader"}</h1>
-          <p>{reg ? `Create your ${BRAND} account` : `Welcome to ${BRAND}`}</p>
-          <form onSubmit={submit} className="auth-form">
-            {reg && (
-              <Field label="Full name" required autoComplete="name" value={f.name} onChange={set("name")} />
-            )}
-            <Field
-              label="Email"
+        <h1 className="form-heading">{reg ? "Create your account" : "Welcome back"}</h1>
+        <p className="text-[.95rem] text-text-muted">
+          {reg
+            ? "Create an account to rent books and keep track of your bookings."
+            : "Sign in to rent books and see your bookings."}{" "}
+          Fill in the form to complete the shelf.
+        </p>
+        <form onSubmit={submit} className="mt-6 space-y-4">
+          {reg && (
+            <FormLabel t="Full name">
+              <input
+                className="input"
+                placeholder="Full name"
+                required
+                autoComplete="name"
+                value={f.name}
+                onChange={set("name")}
+              />
+            </FormLabel>
+          )}
+          <FormLabel t="Email">
+            <input
+              className="input"
+              placeholder="you@example.com"
               type="email"
               required
               autoComplete="email"
