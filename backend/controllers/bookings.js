@@ -2,6 +2,7 @@
 import crypto from "node:crypto";
 import pool from "../db/pool.js";
 import { fail } from "../middleware/errors.js";
+import { peakSql } from "../db/stock.js";
 
 // 30 minutes in milliseconds.
 const EDIT_MS = 30 * 60 * 1000;
@@ -31,9 +32,7 @@ async function checkOrder(body, bookId, skipId = 0) {
 
   const { rows } = await pool.query(
     `SELECT total_copies, daily_price,
-       (SELECT COUNT(*)::int FROM bookings k
-        WHERE k.book_id = books.id AND k.id <> $4 AND k.status IN ('confirmed','active')
-          AND k.start_date < $3 AND k.end_date > $2) AS used
+       ${peakSql("books.id", "$2::date", "$3::date", "$4")} AS used
      FROM books WHERE id = $1`,
     [bookId, start, end, skipId]
   );

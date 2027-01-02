@@ -3,11 +3,12 @@ import bcrypt from "bcryptjs";
 import pool from "./pool.js";
 import { SEED_BOOKS } from "../../frontend/src/data.js";
 
-// Store a hash, not the password. 10 = how slow (hard to guess) it is.
-const hash = await bcrypt.hash(process.env.ADMIN_PASSWORD, 10);
 const { ADMIN_NAME, ADMIN_EMAIL, ADMIN_PASSWORD } = process.env;
 if (!ADMIN_NAME || !ADMIN_EMAIL || (ADMIN_PASSWORD ?? "").length < 8)
   throw new Error("Set ADMIN_NAME, ADMIN_EMAIL and an ADMIN_PASSWORD of 8+ characters in .env");
+
+// Store a hash, not the password. 10 = how slow (hard to guess) it is.
+const hash = await bcrypt.hash(ADMIN_PASSWORD, 10);
 
 await pool.query(
   `INSERT INTO users (name, email, password, role)

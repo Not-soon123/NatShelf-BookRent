@@ -1,9 +1,9 @@
 import EditOrder from "./EditOrder";
 import { useState, useEffect } from "react";
-import { Eye, EyeOff, BookOpen, UserPlus } from "lucide-react";
+import { Eye, EyeOff } from "lucide-react";
 import { useAuth } from "./auth";
 import { api, BRAND, etb } from "./api";
-import { Empty, ErrorBox, Skeleton } from "./ui";
+import { Empty, ErrorBox, Skeleton, Wordmark } from "./ui";
 
 const nextOf = () => {
   const n = new URLSearchParams(location.hash.split("?")[1] || "").get("next");
@@ -78,15 +78,36 @@ export function AuthPage({ mode, toast }) {
       setBusy(false);
     }
   };
+  // one empty place on the shelf for each required field
+  const email = /\S+@\S+\.\S+/.test(f.email);
+  const filled = reg
+    ? [f.name.trim(), email, f.password.length >= 8, f.confirmPassword && f.confirmPassword === f.password]
+    : [email, f.password];
   return (
-    <div className="form-shell">
+    <div className="form-shell flex min-h-screen flex-col justify-center">
+      <div className="mb-5 flex items-center justify-between">
+        <Wordmark />
+        <a href="#/" className="text-link">
+          Back to home
+        </a>
+      </div>
       <div className="panel">
-        <span className="icon-tile">{reg ? <UserPlus /> : <BookOpen />}</span>
+        <div className="auth-shelf" aria-hidden="true">
+          <i />
+          <i />
+          <i />
+          {filled.map((done, i) => (
+            <b key={mode + i} className={done ? "on" : ""} />
+          ))}
+          <i />
+          <i />
+        </div>
         <h1 className="form-heading">{reg ? "Create your account" : "Welcome back"}</h1>
         <p className="text-[.95rem] text-text-muted">
           {reg
             ? "Create an account to rent books and keep track of your bookings."
-            : "Sign in to rent books and see your bookings."}
+            : "Sign in to rent books and see your bookings."}{" "}
+          Fill in the form to complete the shelf.
         </p>
         <form onSubmit={submit} className="mt-6 space-y-4">
           {reg && (

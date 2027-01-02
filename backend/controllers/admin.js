@@ -2,6 +2,7 @@
 import pool from "../db/pool.js";
 import { fail } from "../middleware/errors.js";
 import { toBooking } from "./bookings.js";
+import { peakSql } from "../db/stock.js";
 
 const today = () => new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Addis_Ababa" });
 
@@ -54,9 +55,7 @@ export async function setStatus(req, res) {
       const book = await client.query(
         "SELECT total_copies FROM books WHERE id = $1 FOR UPDATE", [k.book_id]);
       const used = await client.query(
-        `SELECT COUNT(*)::int AS n FROM bookings
-         WHERE book_id = $1 AND id <> $2 AND status IN ('confirmed','active')
-           AND start_date < $4 AND end_date > $3`,
+        `SELECT ${peakSql("$1", "$3::date", "$4::date", "$2")} AS n`,
         [k.book_id, k.id, k.start_date, k.end_date]);
       if (used.rows[0].n >= book.rows[0].total_copies) fail("No free copy for these dates");
     }

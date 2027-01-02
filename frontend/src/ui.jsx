@@ -51,7 +51,7 @@ export const Empty = ({ text, children }) => (
 export const ErrorBox = ({ msg }) => (
   <div
     role="alert"
-    className="rounded border-l-4 border-danger bg-danger/10 p-4 text-sm font-medium text-danger"
+    className="rounded-lg border-l-4 border-danger bg-danger/10 p-4 text-sm font-medium text-danger"
   >
     {msg}
   </div>
@@ -83,7 +83,7 @@ const LINKS = [
   ["#/lookup", "Find Booking"],
 ];
 
-function ThemeToggle() {
+function useTheme() {
   const [dark, setDark] = useState(document.documentElement.dataset.theme === "dark");
   const toggle = () => {
     const theme = dark ? "clean" : "dark";
@@ -98,17 +98,19 @@ function ThemeToggle() {
     if (document.startViewTransition) document.startViewTransition(apply);
     else apply();
   };
-  return (
-    <button
-      type="button"
-      className="rounded-lg p-2.5 hover:bg-background"
-      onClick={toggle}
-      aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
-    >
-      {dark ? <Sun size={20} /> : <Moon size={20} />}
-    </button>
-  );
+  return { dark, toggle };
 }
+
+const ThemeToggle = ({ dark, toggle }) => (
+  <button
+    type="button"
+    className="nav-icon"
+    onClick={toggle}
+    aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
+  >
+    {dark ? <Sun size={20} /> : <Moon size={20} />}
+  </button>
+);
 
 export const BookCare = () => (
   <aside className="rounded-xl border border-accent/30 bg-accent/10 p-4 text-sm">
@@ -126,18 +128,12 @@ export const BookCare = () => (
 
 export function Navbar({ path, locked }) {
   const { user, logout } = useAuth();
+  const theme = useTheme();
   const [open, setOpen] = useState(false),
-    [menu, setMenu] = useState(false),
-    [scrolled, setScrolled] = useState(false);
+    [menu, setMenu] = useState(false);
   const box = useRef(null);
   const active = path.startsWith("#/books") ? "#/books" : LINKS.find(([h]) => h === path)?.[0];
 
-  useEffect(() => {
-    const f = () => setScrolled(scrollY > 8);
-    f();
-    addEventListener("scroll", f, { passive: true });
-    return () => removeEventListener("scroll", f);
-  }, []);
   useEffect(() => {
     setOpen(false);
     setMenu(false);
@@ -231,33 +227,36 @@ export function Navbar({ path, locked }) {
 
   return (
     <>
-      <header
-        className={
-          "site-nav sticky top-0 z-40 border-b border-border/70 bg-surface transition-shadow " +
-          (scrolled ? "shadow-card" : "")
-        }
-      >
-        <div className="wrap flex h-[68px] items-center justify-between gap-2 lg:h-20">
+      <header className="site-nav">
+        <div className="nav-bar">
           {locked ? (
-            <span className="wordmark">
-              <img src="/logo.svg" alt="" />
-              {BRAND}
+            <span className="nav-logo">
+              <img src="/logo.svg" alt={BRAND} />
             </span>
           ) : (
-            <Wordmark />
+            <a href="#/" className="nav-logo" aria-label={BRAND + " home"}>
+              <img src="/logo.svg" alt="" />
+            </a>
           )}
+          <span className={"nav-name " + (locked ? "locked" : "lg:hidden")} aria-hidden="true">
+            {BRAND}
+          </span>
           {!locked && (
-            <nav
-              className="main-nav hidden items-center gap-[clamp(1rem,2.4vw,2.25rem)] lg:flex"
-              aria-label="Main"
-            >
+            <nav className="main-nav hidden items-center lg:flex" aria-label="Main">
               {links}
             </nav>
           )}
-          <div className="flex items-center gap-0.5 sm:gap-4">
+          <div className="nav-end">
+            {!locked && !user && (
+              <a href="#/login" className="nav-link hidden lg:inline-flex">
+                Sign in
+              </a>
+            )}
+            <ThemeToggle {...theme} />
+            <WhatsApp />
             {locked ? (
-              <a className="text-sm font-semibold text-accent" href="#/books">
-                Cancel booking
+              <a className="nav-cta" href="#/books" aria-label="Cancel booking">
+                Cancel<span className="hidden sm:inline">booking</span>
               </a>
             ) : user ? (
               <div
@@ -273,15 +272,8 @@ export function Navbar({ path, locked }) {
                   if (!e.currentTarget.contains(e.relatedTarget)) setMenu(false);
                 }}
               >
-                <button
-                  onClick={() => setMenu(!menu)}
-                  aria-expanded={menu}
-                  className="flex items-center gap-2 rounded-lg border border-border py-1 pl-1 pr-3 text-sm font-semibold hover:border-primary/40"
-                >
-                  <span
-                    aria-hidden="true"
-                    className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-on-primary"
-                  >
+                <button onClick={() => setMenu(!menu)} aria-expanded={menu} className="nav-cta !pl-2">
+                  <span aria-hidden="true" className="nav-initial">
                     {initial}
                   </span>
                   <span className="max-w-[8rem] truncate">{user.name.split(" ")[0]}</span>
@@ -290,33 +282,27 @@ export function Navbar({ path, locked }) {
                 {menu && (
                   <div
                     onClick={() => setMenu(false)}
-                    className="pop-in absolute right-0 top-full mt-2 w-60 rounded-xl border border-border bg-surface p-2 text-sm font-semibold shadow-pop"
+                    className="pop-in absolute right-0 top-full mt-4 w-60 rounded-xl border border-border bg-surface p-2 text-sm font-medium text-text shadow-pop"
                   >
                     {account}
                   </div>
                 )}
               </div>
             ) : (
-              <>
-                <a href="#/login" className="px-2 py-2 text-[.95rem] font-semibold hover:text-accent">
-                  Sign in
-                </a>
-                <a href="#/register" className="btn hidden sm:inline-flex">
-                  Create account
-                </a>
-              </>
+              <a href="#/register" className="nav-cta hidden lg:inline-flex">
+                Create account
+              </a>
             )}
-            <ThemeToggle />
-            <WhatsApp />
-            <button
-              className="rounded-lg p-2.5 hover:bg-background lg:hidden"
-              hidden={locked}
-              onClick={() => setOpen(true)}
-              aria-label="Open menu"
-              aria-expanded={open}
-            >
-              <Menu />
-            </button>
+            {!locked && (
+              <button
+                className="nav-cta round lg:hidden"
+                onClick={() => setOpen(true)}
+                aria-label="Open menu"
+                aria-expanded={open}
+              >
+                <Menu size={20} />
+              </button>
+            )}
           </div>
         </div>
       </header>
@@ -341,7 +327,7 @@ export function Navbar({ path, locked }) {
           </div>
           <nav
             aria-label="Mobile"
-            className="mb-3 grid gap-0.5 border-b border-border pb-3 text-sm font-semibold [&>a]:rounded-lg [&>a]:px-3 [&>a]:py-2.5 [&>a[aria-current]]:bg-accent/10 [&>a[aria-current]]:text-accent"
+            className="mb-3 grid gap-0.5 border-b border-border pb-3 text-sm font-medium [&>a]:rounded-lg [&>a]:px-3 [&>a]:py-2.5 [&>a[aria-current]]:bg-accent/10 [&>a[aria-current]]:text-accent"
           >
             {links}
           </nav>

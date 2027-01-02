@@ -1,6 +1,7 @@
 @import "./themes.css";
 @import "./covers.css";
 @import "./shelf.css";
+@import "./nav.css";
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -82,7 +83,7 @@
     width: 1.42em;
   }
   .main-nav a {
-    @apply relative py-2.5 text-[.95rem] font-semibold transition-colors hover:text-accent;
+    @apply relative py-2.5 text-[.95rem] font-medium transition-colors hover:text-accent;
   }
   .main-nav a[aria-current] {
     @apply text-accent;
@@ -93,11 +94,11 @@
     height: 2px;
   }
   .input {
-    @apply w-full rounded-lg border border-text-muted/30 bg-surface text-text px-3.5 py-2.5 text-base font-normal outline-none transition placeholder:text-text-muted/90 focus:border-primary focus:ring-4 focus:ring-primary/10;
+    @apply min-h-12 w-full rounded-lg border border-text-muted/30 bg-surface text-text px-3.5 py-2.5 text-base font-normal outline-none transition placeholder:text-text-muted/90 focus:border-primary focus:ring-4 focus:ring-primary/10;
   }
   .btn,
   .btn2 {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-[.95rem] font-semibold transition active:scale-[.98] disabled:cursor-not-allowed disabled:border-border disabled:bg-border disabled:text-text-muted;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-[.95rem] font-semibold transition active:scale-[.98] disabled:cursor-not-allowed disabled:border-border disabled:bg-border disabled:text-text-muted;
   }
   .btn {
     @apply min-h-12 bg-primary px-6 py-3 text-on-primary;
@@ -115,7 +116,7 @@
     font-size: clamp(2rem, 4vw, 3rem);
   }
   .panel {
-    @apply border border-border bg-surface p-5 sm:p-8;
+    @apply rounded-2xl border border-border bg-surface p-5 sm:p-8;
   }
   .page-shell {
     @apply wrap py-9 md:py-14;
@@ -127,7 +128,7 @@
     @apply mb-2 text-[1.9rem] sm:text-[2.15rem];
   }
   .icon-tile {
-    @apply mb-5 inline-flex h-12 w-12 items-center justify-center bg-accent/10 text-accent;
+    @apply mb-5 inline-flex h-12 w-12 items-center justify-center rounded-xl bg-accent/10 text-accent;
   }
   .preview::backdrop {
     background: rgb(var(--overlay) / 0.55);
@@ -205,10 +206,6 @@
   }
 }
 @media (max-width: 365px) {
-  .site-nav .wordmark {
-    font-size: 1.32rem;
-    gap: 5px;
-  }
   .site-nav .chat-widget.docked {
     width: 36px;
   }
@@ -516,4 +513,55 @@ a.btn2:active::before {
   .success-mark path {
     animation: none;
   }
+}
+
+/* sign in and create account: each filled field slides a book into its place */
+.auth-shelf {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 6px;
+  height: 92px;
+  margin-bottom: 1.5rem;
+  border-bottom: 6px solid rgb(var(--border));
+}
+.auth-shelf i,
+.auth-shelf b {
+  position: relative;
+  width: 24px;
+  height: 66px;
+  border-radius: 4px 4px 0 0;
+}
+.auth-shelf i {
+  background: rgb(var(--text-muted) / 0.35);
+}
+.auth-shelf i:nth-of-type(2) {
+  height: 80px;
+  width: 18px;
+}
+.auth-shelf i:nth-of-type(3) {
+  height: 56px;
+}
+.auth-shelf i:last-child {
+  transform-origin: bottom left;
+  rotate: -12deg;
+  margin-left: 12px;
+}
+.auth-shelf b {
+  height: 74px;
+  border: 1.5px dashed rgb(var(--text-muted) / 0.5);
+}
+.auth-shelf b::after {
+  content: "";
+  position: absolute;
+  inset: -1.5px;
+  border-radius: inherit;
+  background: linear-gradient(transparent 14px, rgb(var(--surface)) 14px 17px, transparent 17px 55px, rgb(var(--surface)) 55px 58px, transparent 58px), rgb(var(--accent));
+  opacity: 0;
+  translate: 0 -26px;
+  transition: opacity 0.25s, translate 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.auth-shelf b.on::after {
+  opacity: 1;
+  translate: 0 0;
 }

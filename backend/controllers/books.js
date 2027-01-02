@@ -1,6 +1,7 @@
 // Books: list, view, add, edit, delete and cover image.
 import pool from "../db/pool.js";
 import { fail } from "../middleware/errors.js";
+import { peakSql } from "../db/stock.js";
 
 const clean = (x) => (x ?? "").toString().trim();
 const today = () => new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Addis_Ababa" });
@@ -10,18 +11,13 @@ const isDate = (x) =>
   new Date(x).toISOString().slice(0, 10) === x;
 
 // each book, a short cover link, and how many copies are free between two dates
-// available = total copies - confirmed/active bookings that overlap.
-// Two date ranges overlap when each starts before the other ends.
+// available = total copies - the most copies out on any one day in the range.
 const WITH_STOCK = `
   SELECT b.*,
   CASE WHEN b.cover_image IS NOT NULL
     THEN '/books/' || b.id || '/cover?v=' || left(md5(b.cover_image), 8)
   END AS cover_image,
-  GREATEST(0, b.total_copies - (
-    SELECT COUNT(*) FROM bookings k
-    WHERE k.book_id = b.id AND k.status IN ('confirmed','active')
-      AND k.start_date < COALESCE($2::date, $1::date + 1) AND k.end_date > $1::date
-  ))::int AS available_copies
+  GREATEST(0, b.total_copies - ${peakSql("b.id", "$1::date", "COALESCE($2::date, $1::date + 1)")})::int AS available_copies
   FROM books b`;
   
 // Returns the values in the same order as the SQL placeholders.
@@ -81,7 +77,7 @@ export async function updateBook(req, res) {
 
   const { rows } = await pool.query(
     `UPDATE books SET title=$1, author=$2, description=$3, subject=$4, course_code=$5,
-       // New picture: replace. Empty: remove. Short link: keep the old one.
+       -- New picture: replace. Empty: remove. Short link: keep the old one.
        cover_image = CASE
          WHEN $6::text IS NULL THEN NULL
          WHEN $6::text LIKE 'data:%' THEN $6::text

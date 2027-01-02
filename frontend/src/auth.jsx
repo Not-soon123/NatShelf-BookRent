@@ -11,7 +11,8 @@ export function AuthProvider({ children }) {
     if (!getToken()) return;
     api("/auth/me")
       .then((d) => setUser(d.user))
-      .catch(() => setToken(null))
+      // an expired login is already cleared by api(); keep it if the server is just unreachable
+      .catch(() => {})
       .finally(() => setReady(true));
   }, []);
   useEffect(() => {
